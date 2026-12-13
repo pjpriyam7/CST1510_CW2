@@ -12,6 +12,9 @@ so a typed value can never be run as SQL (this stops SQL injection).
 
 import sqlite3
 import bcrypt
+from app_model.validators import PasswordPolicy, check_username
+
+policy = PasswordPolicy()
 
 
 # ---- 1. passwords (Week 9) --------------------------------------------------
@@ -78,14 +81,12 @@ def delete_user(conn, username):
 
 def register_user(conn, username, password):
     """Validate and add a new user. Returns (True/False, message)."""
-    username = username.strip()          # remove accidental spaces
-    if username == "":
-        return False, "Username cannot be empty."
-    if len(password) < 8:
-        return False, "Password must be at least 8 characters."
+    username = username.strip()
+    problem = check_username(username) or policy.first_problem(password)
+    if problem:
+        return False, problem
     try:
-        # Only the hash is stored. The UNIQUE rule on username makes the database
-        # refuse duplicates, which is safer than checking first and then inserting.
+        # The UNIQUE rule on username makes the database refuse duplicates
         add_user(conn, username, generate_hash(password))
     except sqlite3.IntegrityError:
         return False, "That username is already taken."

@@ -1,0 +1,52 @@
+"""
+Rules for checking new usernames and passwords.
+Kept separate so both the UI and backend can use the exact checks.
+"""
+import re
+
+#Usernames must be 3-20 characters(letters,numbers,dots or underscores)
+USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{3,20}$")
+
+
+def check_username(username):
+    """Check if the username is valid. Returns an error message or None if it is good"""
+    if not USERNAME_PATTERN.match(username):
+        return "Username must be 3-20 characters: letters, numbers, . _ or -"
+    return None
+
+
+class PasswordPolicy:
+    """handles password rules and rates how strong the password is"""
+
+    def __init__(self, min_length=8):
+        """Set the minimum required length for a password."""
+        self.min_length = min_length
+
+    def checks(self, password):
+        """check each password rule and return a list of (rule description, True/False)"""
+        return [
+            (f"At least {self.min_length} characters", len(password) >= self.min_length),
+            ("An uppercase letter", any(c.isupper() for c in password)),
+            ("A lowercase letter", any(c.islower() for c in password)),
+            ("A number", any(c.isdigit() for c in password)),
+        ]
+
+    def is_valid(self, password):
+        """Return True if the password passes all required rules"""
+        return all(passed for _, passed in self.checks(password))
+
+    def first_problem(self, password):
+        """find the first rule that failed and return a helpful message 
+        or None if valid"""
+        for rule, passed in self.checks(password):
+            if not passed:
+                return f"Password needs: {rule.lower()}."
+        return None
+
+    def strength(self, password):
+        """Rate the password as weak, Good or Strong..along with a score of 6"""
+        points = sum(passed for _, passed in self.checks(password))
+        points += any(not c.isalnum() for c in password)
+        points += len(password) >= 12
+        label = "Weak" if points < 4 else "Strong" if points == 6 else "Good"
+        return label, points / 6
