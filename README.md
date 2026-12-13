@@ -2,8 +2,8 @@
 
 A Streamlit web app for exploring and managing data about the repositories of the Python organisation on GitHub. Built for CST1510 Coursework 2.
 
-- **Repository:** `ADD_GITHUB_LINK`
-- **Live app:** `ADD_APP_URL` (delete this line if not deployed)
+- **Repository:** https://github.com/pjpriyam7/CST1510_CW2.git
+- **Live app:** `ADD_APP_URL` 
 
 ## Features
 
