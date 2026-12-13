@@ -13,9 +13,9 @@ Run it:  python load_data.py
 """
 
 from pathlib import Path
-from app_model.db import connect_database
+from app_model.db import database
 from app_model.records import count_records, load_csv
-from app_model.schema import create_user_table
+from app_model.schema import Schema
 from app_model.users import migrate_users_file
 
 DATA_FOLDER = Path(__file__).parent / "DATA"
@@ -23,9 +23,9 @@ DATA_FOLDER = Path(__file__).parent / "DATA"
 
 def main():
     """Build the database."""
-    conn = connect_database()
+    conn = database.connect_database()
     try:
-        create_user_table(conn)
+        Schema(conn).create_all()
 
         csv_file = DATA_FOLDER / "raw.csv"
         if csv_file.exists():

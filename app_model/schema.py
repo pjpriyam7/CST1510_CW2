@@ -1,19 +1,32 @@
 """
-schema.py - Week 10: the structure (tables) of the database.
+schema.py - Defines the tables in the database
 
-Only table definitions live here-->Reading and writing rows done in
+Only table definitions live here. Reading and writing rows is done in
 users.py and records.py.
 """
 
 
-def create_user_table(conn):
-    """Create the users table if it does not exist yet (safe to call every run)."""
-    conn.execute("""
+class Schema:
+    """Sets up the database tables using an active database connection"""
+
+    USERS = """
         CREATE TABLE IF NOT EXISTS users (
-            id            INTEGER PRIMARY KEY AUTOINCREMENT,   -- unique number given by SQLite
-            username      TEXT NOT NULL UNIQUE COLLATE NOCASE, -- 'Anna' and 'anna' count as the same
-            password_hash TEXT NOT NULL,                       -- the bcrypt hash, never the password
-            role          TEXT DEFAULT 'user'                  -- 'user' unless set otherwise
+            id            INTEGER PRIMARY KEY AUTOINCREMENT,
+            username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            password_hash TEXT NOT NULL,
+            role          TEXT DEFAULT 'user'
         )
-    """)
-    conn.commit()
+    """
+
+    #List of all tables the app needs
+    TABLES = (USERS,)
+
+    def __init__(self, conn):
+        """Keep the connection that the tables will be created on."""
+        self.conn = conn
+
+    def create_all(self):
+        """Create any missing tables in the database and save the changes"""
+        for statement in self.TABLES:
+            self.conn.execute(statement)
+        self.conn.commit() 

@@ -1,9 +1,7 @@
 """
-pages/3_Manage.py - Week 11: add, edit and delete repositories.
-
-Reading uses the cached table. Every change goes through add_record /
-update_record / delete_record (? placeholders, WHERE rowid = ?), and then
-the cache is cleared so the Data and Dashboard pages show the new data.
+Manage repositories: add, edit and delete records
+Reads from the cached table. Any changes update the database directly
+and clear the cache so other pages show the latest data.
 """
 
 from contextlib import closing
@@ -11,7 +9,7 @@ from contextlib import closing
 import pandas as pd
 import streamlit as st
 
-from app_model.db import connect_database
+from app_model.db import database
 from app_model.loaders import load_repos
 from app_model.records import add_record, delete_record, update_record
 from app_model.session import require_login
@@ -23,10 +21,10 @@ st.title("Manage the data")
 
 
 def write(action, *args):
-    """Run ONE database change, then drop the cached table so every page sees it."""
-    with closing(connect_database()) as conn:        # opened only when there is a change to save
-        result = action(conn, *args)                 # action is add_record, update_record or delete_record
-    load_repos.clear()                               # the next load_repos() call reads the fresh table
+    """Run a database change and clear the cache so other pages update"""
+    with closing(database.connect_database()) as conn:        
+        result = action(conn, *args)                
+    load_repos.clear()                               
     return result
 
 
@@ -40,7 +38,7 @@ def value_input(label, series, key):
 
 
 def show_row(df, row_id):
-    """Show the row with this row_id so the user can see what they are about to change."""
+    """show the right input box based on the column's data type"""
     row = df[df["row_id"] == row_id]
     if row.empty:
         st.warning("No row has that id.")
@@ -49,7 +47,7 @@ def show_row(df, row_id):
     return True
 
 
-# ---- load (cached) ----
+# ---- load the cached repository table ----
 try:
     df = load_repos()
 except Exception:
@@ -59,20 +57,19 @@ if df.empty:
     st.info("The database is empty. Run `python load_data.py` in the terminal first.")
     st.stop()
 
-columns = [c for c in df.columns if c != "row_id"]    # the real table columns, no database call needed
+columns = [c for c in df.columns if c != "row_id"]    
 add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a row"])
 
 # ---- CREATE ----
 with add_tab:
-    with st.form("add_form"):                          # nothing runs until the button is pressed
-        # one input box per column, chosen from the data's own types; key= keeps every widget unique
+    with st.form("add_form"):                          
         values = {c: value_input(c, df[c], key=f"add_{c}") for c in columns}
         add_clicked = st.form_submit_button("Add row")
     if add_clicked:
         try:
             write(add_record, values)
             st.success("Row added.")
-        except ValueError as error:                    # e.g. an unknown column name
+        except ValueError as error:                    
             st.error(str(error))
 
 # ---- UPDATE ----
@@ -80,10 +77,9 @@ with edit_tab:
     edit_id = int(st.number_input("row_id (shown on the Data page)", min_value=1, step=1, key="edit_id"))
     if show_row(df, edit_id):
         column = st.selectbox("Column to change", columns, key="edit_col")
-        # the key includes the column name, so the box resets when another column is chosen
         new_value = value_input("New value", df[column], key=f"edit_value_{column}")
         if st.button("Save change"):
-            if write(update_record, edit_id, column, new_value):    # returns rows changed: 0 counts as False
+            if write(update_record, edit_id, column, new_value):    
                 st.success("Updated.")
             else:
                 st.error("No row has that id.")
@@ -93,7 +89,7 @@ with delete_tab:
     delete_id = int(st.number_input("row_id of the row to delete", min_value=1, step=1, key="delete_id"))
     if show_row(df, delete_id):
         sure = st.checkbox("Yes, delete it for good")
-        if st.button("Delete row", disabled=not sure):     # stays greyed out until the box is ticked
+        if st.button("Delete row", disabled=not sure):     
             if write(delete_record, delete_id):
                 st.success("Deleted.")
             else:

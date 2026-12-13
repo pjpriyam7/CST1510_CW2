@@ -11,7 +11,7 @@ from contextlib import closing
 
 import streamlit as st
 
-from app_model.db import connect_database
+from app_model.db import database
 from app_model.loaders import init_database
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user
@@ -44,7 +44,7 @@ else:
 
         if submitted:
             # The connection is opened only now, and closed again as soon as the block ends
-            with closing(connect_database()) as conn:
+            with closing(database.connect_database()) as conn:
                 ok, message = login_user(conn, username, password)
                 user = get_user(conn, username.strip()) if ok else None   # (id, username, hash, role)
             if ok:
@@ -64,6 +64,6 @@ else:
             if new_password != confirm:
                 st.error("The two passwords do not match.")
             else:
-                with closing(connect_database()) as conn:
+                with closing(database.connect_database()) as conn:
                     ok, message = register_user(conn, new_name, new_password)
                 (st.success if ok else st.error)(message)    # pick the green or red box
