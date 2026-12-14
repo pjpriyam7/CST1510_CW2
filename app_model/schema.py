@@ -2,12 +2,12 @@
 schema.py - Defines the tables in the database
 
 Only table definitions live here. Reading and writing rows is done in
-users.py and records.py.
+users.py, records.py and chat_history.py.
 """
 
 
 class Schema:
-    """Sets up the database tables using an active database connection"""
+    """Creates the database tables using one open connection."""
 
     USERS = """
         CREATE TABLE IF NOT EXISTS users (
@@ -18,15 +18,25 @@ class Schema:
         )
     """
 
-    #List of all tables the app needs
-    TABLES = (USERS,)
+    CHAT_HISTORY = """
+        CREATE TABLE IF NOT EXISTS chat_history (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            username   TEXT NOT NULL COLLATE NOCASE,
+            role       TEXT NOT NULL,
+            message    TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """
+
+    # Every table the app needs. A new table is added here, and create_all() builds it.
+    TABLES = (USERS, CHAT_HISTORY)
 
     def __init__(self, conn):
         """Keep the connection that the tables will be created on."""
         self.conn = conn
 
     def create_all(self):
-        """Create any missing tables in the database and save the changes"""
+        """Create every table that does not exist yet (safe to call on every run)."""
         for statement in self.TABLES:
             self.conn.execute(statement)
-        self.conn.commit() 
+        self.conn.commit()
