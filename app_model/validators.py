@@ -6,11 +6,12 @@ import re
 
 #Usernames must be 3-20 characters(letters,numbers,dots or underscores)
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{3,20}$")
+MAX_PASSWORD_BYTES = 72 #bcrypt's limit
 
 
 def check_username(username):
     """Check if the username is valid. Returns an error message or None if it is good"""
-    if not USERNAME_PATTERN.match(username):
+    if not USERNAME_PATTERN.fullmatch(username):
         return "Username must be 3-20 characters: letters, numbers, . _ or -"
     return None
 
@@ -33,11 +34,12 @@ class PasswordPolicy:
 
     def is_valid(self, password):
         """Return True if the password passes all required rules"""
-        return all(passed for _, passed in self.checks(password))
+        return self.first_problem(password) is None
 
     def first_problem(self, password):
-        """find the first rule that failed and return a helpful message 
-        or None if valid"""
+        """Return a message for the first problem, or None if valid"""
+        if len(password.encode("utf-8")) > MAX_PASSWORD_BYTES:
+            return "Password is too long."
         for rule, passed in self.checks(password):
             if not passed:
                 return f"Password needs: {rule.lower()}."

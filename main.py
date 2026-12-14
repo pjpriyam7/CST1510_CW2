@@ -35,7 +35,7 @@ else:
         with login_tab:
             with st.form("login_form"):
                 username = st.text_input("Username", placeholder="Your username")
-                password = st.text_input("Password", type="password", placeholder="Your password")
+                password = st.text_input("Password", type="password", placeholder="Your password", max_chars=72)
                 submitted = st.form_submit_button("Log in")
 
             if submitted:
@@ -51,8 +51,8 @@ else:
 
         with register_tab:
             new_name = st.text_input("Choose a username", placeholder="3-20 letters or numbers", key="reg_name")
-            new_password = st.text_input("Choose a password", type="password", key="reg_password")
-            confirm = st.text_input("Confirm password", type="password", key="reg_confirm")
+            new_password = st.text_input("Choose a password", type="password", key="reg_password", max_chars=72)
+            confirm = st.text_input("Confirm password", type="password", key="reg_confirm", max_chars=72)
 
             label, fraction = policy.strength(new_password)
             st.progress(fraction, text=f"Password strength: {label}")

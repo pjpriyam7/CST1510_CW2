@@ -12,7 +12,7 @@ so a typed value can never be run as SQL (this stops SQL injection).
 
 import sqlite3
 import bcrypt
-from app_model.validators import PasswordPolicy, check_username
+from app_model.validators import MAX_PASSWORD_BYTES, PasswordPolicy, check_username
 
 policy = PasswordPolicy()
 ROLES = ("user", "admin")
@@ -29,9 +29,11 @@ def generate_hash(password):
 
 
 def is_valid_hash(password, hashed):
-    """True if the password matches the stored hash (password first, hash second)."""
-    # checkpw re-hashes the password using the salt stored inside the hash and compares
-    return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
+    """True if the password matches the stored hash."""
+    encoded = password.encode("utf-8")
+    if len(encoded) > MAX_PASSWORD_BYTES:
+        return False
+    return bcrypt.checkpw(encoded, hashed.encode("utf-8"))
 
 
 # ---- 2. SQL: create, read, update, delete -------------------------------------
