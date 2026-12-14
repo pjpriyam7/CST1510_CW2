@@ -26,7 +26,7 @@ try:
 except Exception:               
     st.info("The database has no data yet. Run `python load_data.py` in the terminal first.")
     st.stop()
-
+full["language"] = full["language"].fillna("Unknown")
 # ---- search (main area) ----
 search_columns = [c for c in full.columns if c != "row_id"]
 left, right = st.columns([1, 2])
@@ -39,6 +39,7 @@ if search_text:
 else:
     df = full                   
 
+df["language"] = df["language"].fillna("Unknown")
 # ---- sidebars filters ----
 st.sidebar.header("Filters")
 

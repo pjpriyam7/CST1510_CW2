@@ -89,6 +89,6 @@ def ask_ai(question, df, api_key=None, history=None, client=None):
     model = os.environ.get("AI_MODEL") or AI_SETTINGS[AI_PROVIDER]["model"]
     try:
         response = client.chat.completions.create(model=model, messages=messages, temperature=0.2)
-    except OpenAIError as error:
-        return f"The AI service returned an error: {error}"
+    except OpenAIError:
+        return "The AI service is unavailable right now. Please try again."
     return response.choices[0].message.content

@@ -63,7 +63,7 @@ def test_service_error_does_not_crash_the_app(df):
     """An AI service error comes back as text."""
     client = MagicMock()
     client.chat.completions.create.side_effect = OpenAIError("service down")
-    assert "service down" in ask_ai("Hi", df, client=client)
+    assert "unavailable" in ask_ai("Hi", df, client=client)
 
 
 def test_summary_describes_the_data(df):

@@ -24,8 +24,9 @@ def log_in(username, role):
 
 
 def log_out():
-    """Forget the user by restoring the logged-out values."""
+    """Forget the user and their chat."""
     st.session_state.update(_LOGGED_OUT)
+    st.session_state.pop("chat", None)
 
 
 def require_login():

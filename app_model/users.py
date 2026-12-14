@@ -13,6 +13,7 @@ so a typed value can never be run as SQL (this stops SQL injection).
 import sqlite3
 import bcrypt
 from app_model.validators import MAX_PASSWORD_BYTES, PasswordPolicy, check_username
+from app_model.chat_history import ChatHistory
 
 policy = PasswordPolicy()
 ROLES = ("user", "admin")
@@ -152,4 +153,5 @@ def admin_delete_user(conn, actor, target):
         return False, "You cannot delete your own account."
     if delete_user(conn, target) == 0:
         return False, "No such user."
+    ChatHistory(conn).clear(target)   # remove the deleted user's chats too
     return True, f"{target} was deleted."
