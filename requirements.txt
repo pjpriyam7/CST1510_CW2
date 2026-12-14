@@ -4,3 +4,4 @@ streamlit==1.68.0     # the web app
 pandas==3.1.1    # tables and charts
 bcrypt==5.0.0        # password hashing
 requests==2.34.2      # fetching data from the GitHub API
+pytest == 9.2.0     #runs the automated tests in the tests/ folder

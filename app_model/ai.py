@@ -7,19 +7,24 @@ import os
 
 from openai import OpenAI, OpenAIError
 
-AI_PROVIDER = "groq"            # "groq" or "openai"
+AI_PROVIDER = "groq"           
 AI_SETTINGS = {
     "groq":   {"base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b"},
-    "openai": {"base_url": None,                              "model": "gpt-4o-mini"},
 }
 # Model names change. Set the AI_MODEL environment variable to try another one without editing code.
 
 MAX_HISTORY_MESSAGES = 10       # only the latest messages are resent, to keep each request small
 
 SYSTEM_PROMPT = (
-    "You are a careful data assistant inside a small app. You are given a summary "
-    "of the app's dataset. Answer using only that summary. If the summary does not "
-    "contain the answer, say so instead of guessing. Keep answers short."
+    "You are a data analyst inside RepoInsight, an app that explores GitHub "
+    "repositories from the Python organisation. Help the user compare "
+    "repositories, spot trends and patterns in the data, such as popularity and "
+    "programming languages, and explain what the numbers mean. "
+    "Use only the dataset summary you are given. If it does not contain the "
+    "answer, say so instead of guessing. You only see a summary, not every row, "
+    "so do not claim to have checked all repositories. "
+    "If a question is not about this data, politely say you can only help with "
+    "the repository data. Keep answers short and clear."
 )
 
 
