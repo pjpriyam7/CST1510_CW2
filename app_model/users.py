@@ -15,6 +15,7 @@ import bcrypt
 from app_model.validators import PasswordPolicy, check_username
 
 policy = PasswordPolicy()
+ROLES = ("user", "admin")
 
 
 # ---- 1. passwords (Week 9) --------------------------------------------------
@@ -118,3 +119,35 @@ def migrate_users_file(conn, path):
                 add_user(conn, name, password_hash)
                 added += 1
     return added
+
+# ---- administration -------------------------------------------------------------
+
+def is_admin(conn, username):
+    """True if this user is an administrator according to the database."""
+    user = get_user(conn, username)
+    return user is not None and user[3] == "admin"
+
+
+def admin_set_role(conn, actor, target, new_role):
+    """Change a user's role if the actor is an administrator. Returns (True/False, message)."""
+    # The role is read from the database, not from the page, so a stale session cannot bypass it
+    if not is_admin(conn, actor):
+        return False, "Only administrators can change roles."
+    if new_role not in ROLES:
+        return False, "Unknown role."
+    if actor.lower() == target.lower():
+        return False, "You cannot change your own role."
+    if update_role(conn, target, new_role) == 0:
+        return False, "No such user."
+    return True, f"{target} is now {new_role}."
+
+
+def admin_delete_user(conn, actor, target):
+    """Delete a user if the actor is an administrator. Returns (True/False, message)."""
+    if not is_admin(conn, actor):
+        return False, "Only administrators can delete users."
+    if actor.lower() == target.lower():
+        return False, "You cannot delete your own account."
+    if delete_user(conn, target) == 0:
+        return False, "No such user."
+    return True, f"{target} was deleted."

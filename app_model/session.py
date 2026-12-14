@@ -39,3 +39,10 @@ def require_login():
         st.warning("Please log in first: go to the Home page and log in.")
         st.stop()      # nothing below this line runs for a logged-out user
     st.sidebar.write(f"Logged in as **{st.session_state['username']}**")
+
+def require_admin():
+    """Protect an admin-only page: log-in check first, then stop unless the role is admin."""
+    require_login()
+    if st.session_state.get("role") != "admin":
+        st.error("This page is for administrators only.")
+        st.stop()
