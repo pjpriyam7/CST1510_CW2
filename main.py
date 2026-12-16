@@ -1,4 +1,4 @@
-"""main.py - RepoInsight home page: register and log in."""
+"""main.py - RepoInsight home page: register and log in (with optional 2FA)."""
 
 from contextlib import closing
 
@@ -7,8 +7,11 @@ import streamlit as st
 from app_model.db import database
 from app_model.loaders import init_database
 from app_model.session import init_session, log_in, log_out
-from app_model.users import get_user, login_user, register_user
+from app_model.two_factor import two_factor
+from app_model.users import get_totp_secret, get_user, login_user, register_user
 from app_model.validators import PasswordPolicy, check_username
+
+MAX_CODE_TRIES = 5      # wrong 2FA codes allowed before the person must log in again
 
 st.set_page_config(page_title="RepoInsight", layout="wide")
 init_database()
@@ -16,11 +19,45 @@ init_session()
 
 policy = PasswordPolicy()
 
+
+def code_step():
+    """Second login step: the password was right, now ask for the authenticator code."""
+    name = st.session_state["awaiting_code"]
+    st.subheader("Two-factor authentication")
+    st.write(f"Enter the 6-digit code from Google Authenticator for **{name}**.")
+
+    with st.form("code_form"):
+        code = st.text_input("Code", max_chars=6)
+        submitted = st.form_submit_button("Verify")
+    if st.button("Back to login"):
+        st.session_state.pop("awaiting_code", None)
+        st.rerun()
+
+    if submitted:
+        with closing(database.connect_database()) as conn:
+            secret = get_totp_secret(conn, name)
+            user = get_user(conn, name)
+        if two_factor.verify(secret, code):
+            # Only now is the person logged in: the password AND the code were right
+            st.session_state.pop("awaiting_code", None)
+            st.session_state.pop("code_attempts", None)
+            log_in(user[1], user[3])
+            st.rerun()
+        tries = st.session_state.get("code_attempts", 0) + 1
+        st.session_state["code_attempts"] = tries
+        if tries >= MAX_CODE_TRIES:
+            st.session_state.pop("awaiting_code", None)
+            st.session_state.pop("code_attempts", None)
+            st.session_state["login_notice"] = "Too many wrong codes. Please log in again."
+            st.rerun()
+        st.error(f"That code is not correct. {MAX_CODE_TRIES - tries} tries left.")
+
+
 st.title("RepoInsight")
 
 if st.session_state["logged_in"]:
     st.success(f"Welcome back, {st.session_state['username']}!")
-    st.write("Use the menu on the left: **Data**, **Dashboard** and **Manage**.")
+    st.write("Use the menu on the left: **Data**, **Dashboard**, **Manage**, **Ask AI** and **Profile**.")
     if st.button("Log out"):
         log_out()
         st.rerun()
@@ -30,12 +67,20 @@ else:
     _, centre, _ = st.columns([1, 2, 1])
 
     with centre:
+        if st.session_state.get("awaiting_code"):
+            code_step()
+            st.stop()
+
+        notice = st.session_state.pop("login_notice", None)
+        if notice:
+            st.warning(notice)
+
         login_tab, register_tab = st.tabs(["Log in", "Register"])
 
         with login_tab:
             with st.form("login_form"):
                 username = st.text_input("Username", placeholder="Your username")
-                password = st.text_input("Password", type="password", placeholder="Your password", max_chars=72)
+                password = st.text_input("Password", type="password", placeholder="Your password")
                 submitted = st.form_submit_button("Log in")
 
             if submitted:
@@ -43,7 +88,12 @@ else:
                     with closing(database.connect_database()) as conn:
                         ok, message = login_user(conn, username, password)
                         user = get_user(conn, username.strip()) if ok else None
-                if ok:
+                        secret = get_totp_secret(conn, user[1]) if ok else None
+                if ok and secret:
+                    # Password is right but 2FA is on: ask for the code before logging in
+                    st.session_state["awaiting_code"] = user[1]
+                    st.rerun()
+                elif ok:
                     log_in(user[1], user[3])
                     st.rerun()
                 else:

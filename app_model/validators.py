@@ -3,6 +3,7 @@ Rules for checking new usernames and passwords.
 Kept separate so both the UI and backend can use the exact checks.
 """
 import re
+import string
 
 #Usernames must be 3-20 characters(letters,numbers,dots or underscores)
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{3,20}$")
@@ -30,6 +31,7 @@ class PasswordPolicy:
             ("An uppercase letter", any(c.isupper() for c in password)),
             ("A lowercase letter", any(c.islower() for c in password)),
             ("A number", any(c.isdigit() for c in password)),
+                        ("A special character (! @ # $ % ...)", any(c in string.punctuation for c in password)),
         ]
 
     def is_valid(self, password):
@@ -46,9 +48,8 @@ class PasswordPolicy:
         return None
 
     def strength(self, password):
-        """Rate the password as weak, Good or Strong..along with a score of 6"""
-        points = sum(passed for _, passed in self.checks(password))
-        points += any(not c.isalnum() for c in password)
-        points += len(password) >= 12
+        """Rate the password as Weak, Good or Strong, with a score out of 6."""
+        points = sum(passed for _, passed in self.checks(password))   # up to 5, one per rule
+        points += len(password) >= 12                                 # a sixth point for length
         label = "Weak" if points < 4 else "Strong" if points == 6 else "Good"
         return label, points / 6

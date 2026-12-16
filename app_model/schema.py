@@ -14,7 +14,8 @@ class Schema:
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
             username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
             password_hash TEXT NOT NULL,
-            role          TEXT DEFAULT 'user'
+            role          TEXT DEFAULT 'user',
+            totp_secret   TEXT
         )
     """
 
@@ -39,4 +40,11 @@ class Schema:
         """Create every table that does not exist yet (safe to call on every run)."""
         for statement in self.TABLES:
             self.conn.execute(statement)
+        self._add_missing_columns()
         self.conn.commit()
+
+    def _add_missing_columns(self):
+        """Add the 2FA column to a users table that was created before 2FA existed."""
+        columns = [row[1] for row in self.conn.execute("PRAGMA table_info(users)")]
+        if "totp_secret" not in columns:
+            self.conn.execute("ALTER TABLE users ADD COLUMN totp_secret TEXT")

@@ -6,3 +6,5 @@ bcrypt==5.0.0        # password hashing
 requests==2.34.2      # fetching data from the GitHub API
 openai == 3.66.0   #connects to Groq
 pytest == 9.2.0     #runs the automated tests in the tests/ folder
+pyotp == 2.12.5    #generate one-time passwords(2FA)
+qrcode ==8.3  #Generates QR codes for 2FA setup

@@ -80,6 +80,15 @@ def delete_user(conn, username):
     # WHERE limits the delete to this user; without it the whole table would be emptied
     return _write(conn, "DELETE FROM users WHERE username = ?", (username,))
 
+def get_totp_secret(conn, username):
+    """Return the user's 2FA secret, or None when 2FA is off."""
+    row = conn.execute("SELECT totp_secret FROM users WHERE username = ?", (username,)).fetchone()
+    return row[0] if row else None
+
+
+def set_totp_secret(conn, username, secret):
+    """Save a 2FA secret (or None to turn 2FA off). Returns rows changed."""
+    return _write(conn, "UPDATE users SET totp_secret = ? WHERE username = ?", (secret, username))
 
 # ---- 3. register and log in -----------------------------------------------------
 
@@ -122,6 +131,25 @@ def migrate_users_file(conn, path):
                 add_user(conn, name, password_hash)
                 added += 1
     return added
+
+
+def change_password(conn, username, current_password, new_password):
+    """Change a user's password after checking the current one. Returns (True/False, message)."""
+    user = get_user(conn, username)
+    # The current password is checked first, so a stranger at an open browser cannot change it
+    if user is None or not is_valid_hash(current_password, user[2]):
+        return False, "Your current password is wrong."
+    problem = policy.first_problem(new_password)       # same rules as registering
+    if problem:
+        return False, problem
+    if new_password == current_password:
+        return False, "The new password must be different from the current one."
+    _write(
+        conn,
+        "UPDATE users SET password_hash = ? WHERE username = ?",
+        (generate_hash(new_password), user[1]),        # a new hash with a new random salt
+    )
+    return True, "Password changed."
 
 # ---- administration -------------------------------------------------------------
 

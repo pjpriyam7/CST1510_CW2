@@ -24,9 +24,10 @@ def log_in(username, role):
 
 
 def log_out():
-    """Forget the user and their chat."""
+    """Forget the user and anything private that belongs to them."""
     st.session_state.update(_LOGGED_OUT)
-    st.session_state.pop("chat", None)
+    for key in ("chat", "setup_secret", "awaiting_code", "code_attempts"):
+        st.session_state.pop(key, None)
 
 
 def require_login():
