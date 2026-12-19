@@ -12,7 +12,7 @@ from app_model.db import database
 from app_model.loaders import load_repos
 from app_model.session import require_login
 
-st.set_page_config(page_title="Ask AI", layout="wide")
+st.set_page_config(page_title="Ask AI", page_icon="🤖", layout="wide")
 require_login()
 
 # Questions that work well with this dataset (the last ones ask for charts)

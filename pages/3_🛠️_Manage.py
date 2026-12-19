@@ -14,10 +14,11 @@ from app_model.loaders import load_repos
 from app_model.records import add_record, delete_record, update_record
 from app_model.session import require_login
 
-st.set_page_config(page_title="Manage", layout="wide")
+st.set_page_config(page_title="Manage", page_icon="🛠️", layout="wide")
 require_login()
 
-st.title("Manage the data")
+st.title("🛠️ Manage the data")
+st.info("💡 Tip: you can find a row's **row_id** on the Data page.")
 
 
 def write(action, *args):
@@ -58,7 +59,7 @@ if df.empty:
     st.stop()
 
 columns = [c for c in df.columns if c != "row_id"]    
-add_tab, edit_tab, delete_tab = st.tabs(["Add a row", "Edit a value", "Delete a row"])
+add_tab, edit_tab, delete_tab = st.tabs(["➕ Add a row", "✏️ Edit a value", "🗑️ Delete a row"])
 
 # ---- CREATE ----
 with add_tab:
@@ -68,7 +69,7 @@ with add_tab:
     if add_clicked:
         try:
             write(add_record, values)
-            st.success("Row added.")
+            st.success("Done! Your new row has been added. ✅")
         except ValueError as error:                    
             st.error(str(error))
 
@@ -80,15 +81,15 @@ with edit_tab:
         new_value = value_input("New value", df[column], key=f"edit_value_{column}")
         if st.button("Save change"):
             if write(update_record, edit_id, column, new_value):    
-                st.success("Updated.")
+                st.success("All set! The value has been updated. ✅")
             else:
-                st.error("No row has that id.")
+                st.error("Can't find a row with that id. Check the Data page and try again.")
 
 # ---- DELETE ----
 with delete_tab:
     delete_id = int(st.number_input("row_id of the row to delete", min_value=1, step=1, key="delete_id"))
     if show_row(df, delete_id):
-        sure = st.checkbox("Yes, delete it for good")
+        sure = st.checkbox("Yes, I'm sure. Delete it for good")
         if st.button("Delete row", disabled=not sure):     
             if write(delete_record, delete_id):
                 st.success("Deleted.")

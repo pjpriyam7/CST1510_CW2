@@ -9,10 +9,10 @@ from app_model.session import require_login
 from app_model.two_factor import two_factor
 from app_model.users import change_password, get_totp_secret, set_totp_secret
 
-st.set_page_config(page_title="Profile", layout="wide")
+st.set_page_config(page_title="Profile", page_icon="👤", layout="wide")
 require_login()
 
-st.title("Profile")
+st.title("👤 Profile")
 me = st.session_state["username"]
 st.write(f"**Username:** {me}")
 st.write(f"**Role:** {st.session_state['role']}")

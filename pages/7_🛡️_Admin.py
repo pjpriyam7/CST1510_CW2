@@ -9,10 +9,10 @@ from app_model.db import database
 from app_model.session import require_admin
 from app_model.users import ROLES, admin_delete_user, admin_set_role, get_all_users
 
-st.set_page_config(page_title="Admin", layout="wide")
+st.set_page_config(page_title="Admin", page_icon="🛡️", layout="wide")
 require_admin()
 
-st.title("Administration")
+st.title("🛡️ Administration")
 me = st.session_state["username"]
 
 

@@ -16,10 +16,10 @@ import streamlit as st
 from app_model.loaders import load_repos
 from app_model.session import require_login
 
-st.set_page_config(page_title="Dashboard", layout="wide")
+st.set_page_config(page_title="Dashboard", page_icon="📊", layout="wide")
 require_login()
 
-st.title("Dashboard")
+st.title("📊 Dashboard")
 
 MIN_REPOS = 3        # languages with fewer repositories than this are grouped as "Other"
 MEASURES = ["stargazers_count", "forks_count", "open_issues_count", "size"]

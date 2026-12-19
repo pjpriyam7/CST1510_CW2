@@ -12,10 +12,10 @@ from app_model.loaders import load_repos
 from app_model.records import search_records
 from app_model.session import require_login
 
-st.set_page_config(page_title="Data", layout="wide")  
+st.set_page_config(page_title="Data", page_icon="📋", layout="wide")
 require_login()                                         
 
-st.title("Data")
+st.title("📋 Data")
 
 STARS = "stargazers_count"      
 ISSUES = "open_issues_count"

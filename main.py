@@ -13,11 +13,38 @@ from app_model.validators import PasswordPolicy, check_username
 
 MAX_CODE_TRIES = 5      # wrong 2FA codes allowed before the person must log in again
 
-st.set_page_config(page_title="RepoInsight", layout="wide")
+# One colour per strength level: red is weak, orange is good, green is strong
+STRENGTH_COLOURS = {"Weak": "red", "Good": "orange", "Strong": "green"}    # names Streamlit understands
+
+st.set_page_config(page_title="RepoInsight", page_icon="🔎", layout="wide")
 init_database()
 init_session()
 
 policy = PasswordPolicy()
+
+
+def show_banner():
+    """The title at the top of the front page, in colour."""
+    st.title(":blue[📊 RepoInsight]")
+    st.caption("Explore GitHub repositories: data, charts, health scores and an AI analyst.")
+
+
+def strength_bar(label, fraction):
+    """A bar for how strong the password is, with the level written in its colour."""
+    st.progress(fraction)
+    st.markdown(f"Password strength: :{STRENGTH_COLOURS[label]}[**{label}**]")
+
+
+def show_rules(password):
+    """The password rules: grey before typing, then green when met and red when not."""
+    for rule, passed in policy.checks(password):
+        rule = rule.replace("$", "\\$")        # a dollar sign would start a formula in Markdown
+        if not password:
+            st.markdown(f"⬜ {rule}")
+        elif passed:
+            st.markdown(f":green[✅ {rule}]")
+        else:
+            st.markdown(f":red[❌ {rule}]")
 
 
 def code_step():
@@ -53,7 +80,7 @@ def code_step():
         st.error(f"That code is not correct. {MAX_CODE_TRIES - tries} tries left.")
 
 
-st.title("RepoInsight")
+show_banner()
 
 if st.session_state["logged_in"]:
     st.success(f"Welcome back, {st.session_state['username']}!")
@@ -63,6 +90,12 @@ if st.session_state["logged_in"]:
         st.rerun()
 
 else:
+    st.write("")
+    f1, f2, f3 = st.columns(3)
+    f1.info("📊 **Dashboard**  \nCharts and filters for every repository")
+    f2.success("🤖 **Ask AI**  \nAsk questions and get charts back")
+    f3.warning("🩺 **Repo Health**  \nA colour-coded score for each repository")
+
     # side columns push the forms into the middle of the page
     _, centre, _ = st.columns([1, 2, 1])
 
@@ -105,15 +138,16 @@ else:
             confirm = st.text_input("Confirm password", type="password", key="reg_confirm", max_chars=72)
 
             label, fraction = policy.strength(new_password)
-            st.progress(fraction, text=f"Password strength: {label}")
-            for rule, passed in policy.checks(new_password):
-                st.write(("✅ " if passed else "⬜ ") + rule)
+            strength_bar(label, fraction)
+            show_rules(new_password)
 
             matches = new_password == confirm
             if confirm and not matches:
-                st.caption("The two passwords do not match yet.")
+                st.markdown(":red[The two passwords do not match yet.]")
+            elif confirm and matches:
+                st.markdown(":green[The passwords match.]")
             if new_name and check_username(new_name):
-                st.caption(check_username(new_name))
+                st.markdown(f":red[{check_username(new_name)}]")
 
             # The button stays greyed out until every rule is met
             ready = policy.is_valid(new_password) and matches and check_username(new_name) is None
