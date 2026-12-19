@@ -29,3 +29,11 @@ class ChatHistory:
         cur = self.conn.execute("DELETE FROM chat_history WHERE username = ?", (username,))
         self.conn.commit()
         return cur.rowcount
+    def recent_questions(self, username, limit=5):
+        """Return this user's latest different questions, newest first."""
+        rows = self.conn.execute(
+            "SELECT message FROM chat_history WHERE username = ? AND role = 'user' "
+            "GROUP BY message ORDER BY MAX(id) DESC LIMIT ?",
+            (username, limit),
+        ).fetchall()
+        return [row[0] for row in rows]
