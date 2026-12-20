@@ -119,6 +119,14 @@ def register_admins(conn, accounts):
             created += 1
     return created
 
+def register_many(conn, accounts):
+    """Register several accounts from a {username: password} dictionary. Returns how many were new."""
+    created = 0
+    for name, password in accounts.items():
+        ok, _ = register_user(conn, name, password)     # an existing or invalid account is skipped
+        created += ok
+    return created
+
 def login_user(conn, username, password):
     """Check a username and password. Returns (True/False, message)."""
     user = get_user(conn, username.strip())
