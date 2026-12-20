@@ -105,6 +105,19 @@ def register_user(conn, username, password):
         return False, "That username is already taken."
     return True, "Registered. You can log in now."
 
+def register_admins(conn, accounts):
+    """Register {username: password} accounts as administrators. Returns how many were created.
+
+    Only a brand-new account is promoted, so this can never turn an existing user into an admin.
+    """
+    created = 0
+    for name, password in accounts.items():
+        name = name.strip()
+        ok, _ = register_user(conn, name, password)
+        if ok:
+            update_role(conn, name, "admin")
+            created += 1
+    return created
 
 def login_user(conn, username, password):
     """Check a username and password. Returns (True/False, message)."""

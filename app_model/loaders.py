@@ -10,31 +10,39 @@ import streamlit as st
 from app_model.db import database
 from app_model.records import get_all_records, load_csv
 from app_model.schema import Schema
-from app_model.users import register_user, update_role
+from app_model.users import register_admins, register_many
 
 CSV_PATH = Path(__file__).parent.parent / "DATA" / "raw.csv"
 
 
-def create_admin(conn):
-    """Create the admin account named in secrets, if it does not exist yet."""
+def create_admins(conn):
+    """Create the administrator accounts listed under [ADMINS] in secrets, if they do not exist yet."""
     try:
-        name, password = st.secrets["ADMIN_USERNAME"], st.secrets["ADMIN_PASSWORD"]
-    except Exception:      # no admin set in secrets
+        accounts = dict(st.secrets["ADMINS"])
+    except Exception:      # no admins in secrets
         return
-    created, _ = register_user(conn, name, password)
-    if created:
-        update_role(conn, name, "admin")
+    register_admins(conn, accounts)
+
+
+def create_demo_users(conn):
+    """Create the sample users listed under [DEMO_USERS] in secrets, so the Admin page has users to manage."""
+    try:
+        accounts = dict(st.secrets["DEMO_USERS"])
+    except Exception:      # no demo users in secrets
+        return
+    register_many(conn, accounts)
 
 
 @st.cache_resource
 def init_database():
-    """Create the tables, load the data and create the admin when the app starts."""
+    """Create the tables, load the data, and create the admins and sample users when the app starts."""
     with closing(database.connect_database()) as conn:
         Schema(conn).create_all()
         found = conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'records'").fetchone()
         if not found:
             load_csv(conn, CSV_PATH)
-        create_admin(conn)
+        create_admins(conn)
+        create_demo_users(conn)
     return True
 
 
