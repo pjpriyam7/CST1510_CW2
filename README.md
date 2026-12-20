@@ -3,7 +3,7 @@
 A Streamlit web app for exploring and managing data about the repositories of the Python organisation on GitHub. It has secure login with two-factor authentication, charts, a repository health score and an AI analyst that can draw charts.
 
 - **Repository:** https://github.com/pjpriyam7/CST1510_CW2.git
-- **Live app:** cst1510-repoinsight.streamlit.app
+- **Live app:** https://cst1510-repoinsight.streamlit.app
 - **Login details for testing:** given in the Appendix of the technical report (they are not stored in this repository).
 
 ## Features
